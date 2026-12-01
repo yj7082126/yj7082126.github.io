@@ -1,0 +1,55 @@
+// Matching proportions within each responsive grid/column. The white frame
+// remains white in dark mode; scale-down preserves aspect ratio without upscaling.
+.projects .research-thumbnail,
+.publications .research-thumbnail {
+  width: 100%;
+  position: relative;
+  flex: 0 0 auto;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+  box-sizing: border-box;
+  padding: 0.5rem;
+  background: #fff;
+
+  figure,
+  picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+
+  // Remove intrinsic image dimensions from the frame's height calculation.
+  // Otherwise a tall image can expand an aspect-ratio box in a flex card.
+  > figure,
+  > img.preview {
+    position: absolute;
+    inset: 0.5rem;
+    width: calc(100% - 1rem);
+    height: calc(100% - 1rem);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: scale-down;
+    object-position: center;
+    background: #fff;
+    border-radius: 0;
+  }
+}
+
+.projects .card-body {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.projects .card-title {
+  font-size: 1.25rem;
+  font-size: clamp(1rem, 8cqi, 1.4rem);
+  line-height: 1.25;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+}

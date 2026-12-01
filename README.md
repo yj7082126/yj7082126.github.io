@@ -1,3 +1,76 @@
+# Patrick Kwon's portfolio
+
+Personal research website built with Jekyll and the al-folio theme.
+
+## Local preview on Windows (without Docker)
+
+Use **Command Prompt (cmd)** for the commands below. No commit or GitHub push is required.
+
+### One-time setup
+
+Install [Ruby+Devkit 3.2.x (x64)](https://rubyinstaller.org/downloads/archives/) to match the GitHub workflow. Enable adding Ruby to PATH and install the MSYS2/MINGW development toolchain through `ridk install`. Install [Node.js LTS](https://nodejs.org/en/download) with its default PATH option, then open a new terminal.
+
+ImageMagick is **not required for this local preview**. `_config.local.yml` disables responsive WebP generation, so the theme displays the original images. The production `_config.yml` still enables image optimization. The local override also sets the site's URL to localhost.
+
+Enter the repository:
+
+```cmd
+set "PYTHONIOENCODING=utf-8" && set "PYTHONUTF8=1" && cd /d C:\Users\user\Documents\yj7082126.github.io
+```
+
+Install dependencies (repeat `bundle install` after Gemfile changes):
+
+```cmd
+set "PYTHONIOENCODING=utf-8" && set "PYTHONUTF8=1" && gem install bundler -v 2.6.2
+```
+
+```cmd
+set "PYTHONIOENCODING=utf-8" && set "PYTHONUTF8=1" && bundle _2.6.2_ install
+```
+
+### Preview while editing
+
+Run from the repository folder:
+
+```cmd
+set "PYTHONIOENCODING=utf-8" && set "PYTHONUTF8=1" && set "JEKYLL_ENV=development" && chcp 65001 && bundle exec jekyll serve --config _config.yml,_config.local.yml --host 127.0.0.1 --port 4000 --livereload --force_polling
+```
+
+Open **http://127.0.0.1:4000** and keep the terminal running. Saved content changes rebuild automatically; LiveReload refreshes the browser. Press **Ctrl+C** to stop. Restart after changing either configuration file. If port 4000 is occupied, stop the earlier preview or use `--port 4001` and visit that port.
+
+Check the homepage, `/projects/`, `/publications/`, and `/cv/`; inspect images, links, narrow browser widths, and light/dark mode. Standalone research pages such as `/factorizedhmr/` can also be opened locally, although any hardcoded public links still lead to the live site.
+
+### Build checks before pushing
+
+Stop the preview before running a separate build against the same `_site` directory. To check templates and content without running a server:
+
+```cmd
+set "PYTHONIOENCODING=utf-8" && set "PYTHONUTF8=1" && set "JEKYLL_ENV=development" && chcp 65001 && bundle exec jekyll build --config _config.yml,_config.local.yml --trace
+```
+
+Review the log for errors and warnings. This generates `_site/`, which is ignored by Git. It does **not** test responsive-image generation or GitHub Pages deployment permissions.
+
+For a full production build, use only the production configuration in an environment where the plugin's `convert` command resolves to ImageMagick:
+
+```cmd
+set "PYTHONIOENCODING=utf-8" && set "PYTHONUTF8=1" && set "JEKYLL_ENV=production" && chcp 65001 && bundle exec jekyll build --config _config.yml --baseurl "" --trace
+```
+
+On Windows, `jekyll-imagemagick 1.4.0` hardcodes `convert`, which can resolve to `C:\Windows\System32\convert.exe` (a disk utility). Errors such as `Invalid Parameter - /Users` indicate this command conflict. Installing ImageMagick 7's `magick.exe` alone does not fix the plugin. Use the local override for previews; do not disable image optimization in the production configuration just to address a local issue. No `convert.cmd` wrapper is required for this preview method.
+
+The GitHub workflow builds pull requests into `main` without deploying them. Merging or pushing to `main` triggers deployment. A local build checks site generation; the GitHub run additionally checks the runner environment, artifact upload, and Pages permissions.
+
+### Troubleshooting
+
+- **`ruby`, `bundle`, or `node` not recognized:** reopen Command Prompt (and restart VS Code if using its terminal) after installation, then check the installer's PATH option.
+- **ImageMagick errors during preview:** ensure the command includes `--config _config.yml,_config.local.yml` in that order, and restart any old server still using `_config.yml` alone.
+- **Dependency installation errors:** confirm Ruby 3.2 and the Devkit are available; save the first actual Bundler error. Do not delete the lockfile as a first troubleshooting step.
+- **Notebook conversion errors:** install the site's notebook tools in the existing Miniconda environment with `set "PYTHONIOENCODING=utf-8" && set "PYTHONUTF8=1" && C:\Users\user\miniconda3\python.exe -X utf8 -m pip install nbconvert` and run the preview from a terminal with that environment active.
+
+## Upstream al-folio documentation
+
+The original theme documentation and credits follow.
+
 # al-folio
 
 <div align="center">

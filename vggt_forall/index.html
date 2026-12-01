@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="VGGT-∀ discovers 3D scene affordances from uncalibrated RGB images. Explore the method, results, evaluation protocols, and scan-assisted extension.">
+  <title>VGGT-∀ · 3D Scene Affordance Discovery from Images Alone</title>
+  <meta name="citation_title" content="VGGT-∀: 3D Scene Affordances from Images Alone">
+  <meta name="citation_author" content="Patrick Kwon">
+  <meta name="citation_author" content="Chen Chen">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav wrap" aria-label="Main navigation">
+      <a class="brand" href="#top">VGGT-<span>∀</span></a>
+      <div class="nav-links">
+        <a href="#idea">The idea</a><a href="#method">Method</a><a href="#examples">Examples</a><a href="more-examples.html">More examples</a><a href="#results">Results</a>
+      </div>
+    </nav>
+  </header>
+  <main id="top">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="wrap">
+        <div class="hero-copy">
+          <h1 id="page-title">VGGT-<span>∀</span> : 3D scene affordances from images alone</h1>
+          <div class="authors">
+            <a href="#">Patrick Kwon</a>,
+            <a href="#">Chen Chen</a>
+          </div>
+          <div class="affiliations">University of Central Florida</div>
+          <p class="lede">Which parts of a room can be pulled, turned, pressed, or plugged into? <strong>VGGT-∀</strong> reconstructs a scene and finds its functional regions from uncalibrated RGB views. When a scan is available, <strong>VGGT-∀†</strong> uses those image predictions to focus 3D segmentation on promising regions.</p>
+          <div class="publication-links">
+            <a class="publication-button" href="https://arxiv.org/abs/2611.38954">
+              <span class="publication-icon arxiv-icon" aria-hidden="true">&#xe974;</span>
+              arXiv
+            </a>
+            <button class="publication-button" type="button" disabled>
+              <span class="publication-icon github-icon" aria-hidden="true">&#xf09b;</span>
+              Code (Coming soon)
+            </button>
+          </div>
+        </div>
+        <div class="overview-flow" aria-label="From RGB images to an affordance-aware reconstruction">
+          <article class="overview-card">
+            <span class="flow-label">Input</span>
+            <h3>Uncalibrated images</h3>
+            <p>RGB images show the scene from diverse camera angles.</p>
+            <svg viewBox="0 0 1290 974" preserveAspectRatio="xMidYMid meet" role="img" aria-label="RGB photographs of an indoor room" style="background:#F3F4F6">
+              <image href="assets/overview-1.png" width="1290" height="974"/>
+            </svg>
+          </article>
+          <article class="overview-card">
+            <span class="flow-label">VGGT-∀</span>
+            <h3>Find functional regions</h3>
+            <p>Reconstruction features drive per-view affordance masks and cross-view agreement.</p>
+            <svg viewBox="0 0 1548 1102" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Frozen reconstruction model and affordance decoder" style="background:#EFF7FF">
+              <image href="assets/overview-2.png" width="1548" height="1102"/>
+            </svg>
+          </article>
+          <article class="overview-card">
+            <span class="flow-label">Output</span>
+            <h3>Explore them in 3D</h3>
+            <p>Associated predictions appear on the reconstructed scene.</p>
+            <svg viewBox="0 0 1445 812" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Reconstructed room with colored affordance regions" style="background:#EFF8EC">
+              <image href="assets/overview-3.png" width="1445" height="812"/>
+            </svg>
+          </article>
+        </div>
+        <p class="full-figure-link"><button class="text-button" type="button" data-zoom-src="assets/overview.webp" data-zoom-alt="Full manuscript overview figure" data-zoom-caption="Submitted manuscript overview">Expand the full manuscript overview</button></p>
+      </div>
+    </section>
+
+    <section class="intro" id="idea" aria-labelledby="idea-title">
+      <div class="wrap">
+        <span class="eyebrow">The research question</span>
+        <h2 id="idea-title">Can reconstruction features reveal what a scene affords?</h2>
+        <p>An <em>affordance</em> is an opportunity for interaction: a handle can be pulled, a knob turned, or a button pressed. Existing scene-scale systems commonly begin with a high-quality 3D scan. This paper asks whether the representation used to reconstruct a scene from images can also locate and name its functional regions.</p>
+        <div class="intro-grid">
+          <article class="contract rgb"><span class="tag">Primary method · RGB only</span><h3>VGGT-∀</h3><p><strong>Input:</strong> uncalibrated RGB views. No supplied scan, depth map, camera poses, or interaction query at inference.</p><p><strong>Output:</strong> reconstructed geometry and nine-class 3D affordance instances on that geometry.</p></article>
+          <article class="contract scan"><span class="tag">Optional extension · scan assisted</span><h3>VGGT-∀†</h3><p><strong>Input:</strong> image-discovered affordance candidates plus a native 3D scan, registered RGB-D observations, and camera poses.</p><p><strong>Output:</strong> refined affordance instances on native scan vertices for SceneFun3D Task 1 evaluation.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="method" id="method" aria-labelledby="method-title">
+      <div class="wrap">
+        <span class="eyebrow">How it works</span>
+        <h2 id="method-title">Where, what, and which instance</h2>
+        <p>VGGT-Ω supplies both local image features and scene-context tokens. The decoder turns them into per-view affordance masks; geometry then links observations of the same region across views. The native-scan branch starts from these discovered locations.</p>
+        <div class="method-path">
+          <h3>VGGT-∀ · RGB-only path</h3><p>Image features locate small regions; scene-context registers guide the nine affordance queries. Per-view masks then become associated 3D instances.</p>
+          <figure class="figure paper-slice"><button class="zoom-trigger" type="button" data-zoom-src="assets/methods-1.png" data-zoom-alt="RGB views entering VGGT-Ω and the affordance decoder" data-zoom-caption="RGB views → frozen VGGT-Ω → spatial and semantic decoding"><svg viewBox="0 0 2715 693" preserveAspectRatio="xMidYMid meet" role="img" aria-label="RGB views enter VGGT-Ω; patch and register features feed the affordance decoder"><image href="assets/methods-1.png" width="2715" height="693"/></svg></button><figcaption>RGB views → frozen VGGT-Ω → spatial and semantic decoding.</figcaption></figure>
+          <figure class="figure paper-slice"><button class="zoom-trigger" type="button" data-zoom-src="assets/methods-2.png" data-zoom-alt="Cross-view mask association and reconstructed 3D instances" data-zoom-caption="Direct 2D masks → cross-view association → reconstructed 3D instances"><svg viewBox="0 0 2045 588" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Per-view masks are associated across views and placed on the RGB reconstruction"><image href="assets/methods-2.png" width="2045" height="588"/></svg></button><figcaption>Direct 2D masks → cross-view association → reconstructed 3D instances.</figcaption></figure>
+        </div>
+        <div class="method-path scan-path">
+          <h3>VGGT-∀† · scan-assisted path</h3><p>When a native scan is supplied, image-discovered locations select local scan crops. A 3D segmentor predicts affordances on the native points.</p>
+          <figure class="figure paper-slice"><button class="zoom-trigger" type="button" data-zoom-src="assets/methods-3.png" data-zoom-alt="VGGT-∀ predictions guiding local crops from a reference 3D scan for LoRA-adapted segmentation" data-zoom-caption="Image-discovered masks + reference scan → affordance-guided crops → adapted 3D segmentation"><svg viewBox="0 0 2515 553" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Predicted per-view affordance masks guide local crops from a reference scan, which are processed by a LoRA-adapted 3D segmentor"><image href="assets/methods-3.png" width="2515" height="553"/></svg></button><figcaption>Image-discovered masks + reference scan → affordance-guided crops → adapted 3D segmentation.</figcaption></figure>
+          <figure class="figure paper-slice"><button class="zoom-trigger" type="button" data-zoom-src="assets/methods-4.png" data-zoom-alt="Adapted 3D segmentor producing scan-aligned affordance instances and close-up predictions" data-zoom-caption="Adapted 3D segmentation → scan-aligned affordance instances on native points"><svg viewBox="0 0 2435 639" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The adapted 3D segmentor predicts scan-aligned affordance instances on the native point cloud"><image href="assets/methods-4.png" width="2435" height="639"/></svg></button><figcaption>Adapted 3D segmentation → scan-aligned affordance instances on native points.</figcaption></figure>
+        </div>
+        <p class="diagram-hint">Select a panel to expand the full figure. On a narrow screen, scroll a panel sideways to read its labels.</p>
+        <details><summary>What teaches the image decoder to agree across views?</summary><p>Training projects scan annotations into RGB images and combines weighted cross-entropy and Dice with supervision on shared 2 cm surface voxels. A leave-one-view-out Jensen–Shannon loss encourages observations of the same surface to predict compatible classes. Reference geometry is used for training supervision, not for RGB-only inference.</p></details>
+      </div>
+    </section>
+
+    <section class="visuals" id="examples" aria-labelledby="examples-title">
+      <div class="wrap">
+        <span class="eyebrow">Follow one example</span>
+        <h2 id="examples-title">From RGB frames to 3D affordances</h2>
+        <p>Follow window 435324:42899221:006 from its direct, pixel-level masks to reconstructed 3D instances. The full twelve-view gallery and native Faro scan follow the close-up below.</p>
+        <div class="spotlight" aria-labelledby="spotlight-title">
+          <div class="spotlight-heading"><span class="tag">One affordance, three views</span><h3 id="spotlight-title">Pulling the bottom closet drawer</h3><p>The green <strong>hook pull</strong> region in RGB view 06 is visible in the direct 2D mask and on the same drawer in the VGGT reconstruction.</p></div>
+          <div class="spotlight-grid">
+            <div class="spotlight-frames">
+              <figure class="figure spotlight-frame"><span class="spotlight-index">RGB · view 06</span><svg viewBox="0 330 270 135" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Close-up of the bottom closet drawer in RGB view 06"><image href="assets/frames/06-clean.jpg" width="720" height="540"/></svg><figcaption>The drawer in the input photograph.</figcaption></figure>
+              <figure class="figure spotlight-frame"><span class="spotlight-index">Direct 2D mask · view 06</span><svg viewBox="0 330 270 135" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Green hook-pull mask on the bottom closet drawer in view 06"><image href="assets/frames/06-pred.jpg" width="720" height="540"/></svg><figcaption>Decoded frame mask, before 3D association.</figcaption></figure>
+            </div>
+            <figure class="figure spotlight-plot"><span class="spotlight-index">Reconstructed 3D instance</span><iframe src="assets/closet-drawer-focus.html" title="Interactive close-up of the same bottom closet drawer and its green VGGT-∀ hook-pull prediction"></iframe><figcaption>VGGT-∀ prediction on the reconstructed drawer. Drag to rotate.</figcaption></figure>
+          </div>
+        </div>
+        <p class="gallery-intro">Explore all twelve frames. Switch between RGB, projected annotations, direct predictions, and their overlay; click a frame to enlarge it.</p>
+        <div class="frame-controls" role="group" aria-label="Frame visualization">
+          <button type="button" class="frame-mode" data-mode="clean" aria-pressed="false">Clean RGB</button>
+          <button type="button" class="frame-mode" data-mode="gt" aria-pressed="false">Projected GT</button>
+          <button type="button" class="frame-mode" data-mode="pred" aria-pressed="true">Direct 2D prediction</button>
+          <button type="button" class="frame-mode" data-mode="overlay" aria-pressed="false">GT + direct prediction</button>
+        </div>
+        <ul class="class-legend" aria-label="Affordance class colors">
+          <li><span style="--swatch:rgb(242,51,51)"></span>Foot push</li><li><span style="--swatch:rgb(51,191,63)"></span>Hook pull</li><li><span style="--swatch:rgb(51,114,242)"></span>Hook turn</li>
+          <li><span style="--swatch:rgb(242,165,25)"></span>Key press</li><li><span style="--swatch:rgb(191,63,229)"></span>Pinch pull</li><li><span style="--swatch:rgb(25,204,216)"></span>Plug in</li>
+          <li><span style="--swatch:rgb(242,114,178)"></span>Rotate</li><li><span style="--swatch:rgb(153,102,51)"></span>Tip push</li><li><span style="--swatch:rgb(191,204,38)"></span>Unplug</li>
+        </ul>
+        <div class="frame-grid" aria-label="Twelve RGB frame predictions for window 435324:42899221:006">
+          <figure class="figure frame-card"><img src="assets/frames/01-pred.jpg" data-frame="01" alt="Frame 1 with predicted affordance masks" loading="lazy"><figcaption>View 01</figcaption></figure>
+          <figure class="figure frame-card"><img src="assets/frames/02-pred.jpg" data-frame="02" alt="Frame 2 with predicted affordance masks" loading="lazy"><figcaption>View 02</figcaption></figure>
+          <figure class="figure frame-card"><img src="assets/frames/03-pred.jpg" data-frame="03" alt="Frame 3 with predicted affordance masks" loading="lazy"><figcaption>View 03</figcaption></figure>
+          <figure class="figure frame-card"><img src="assets/frames/04-pred.jpg" data-frame="04" alt="Frame 4 with predicted affordance masks" loading="lazy"><figcaption>View 04</figcaption></figure>
+          <figure class="figure frame-card"><img src="assets/frames/05-pred.jpg" data-frame="05" alt="Frame 5 with predicted affordance masks" loading="lazy"><figcaption>View 05</figcaption></figure>
+          <figure class="figure frame-card"><img src="assets/frames/06-pred.jpg" data-frame="06" alt="Frame 6 with predicted affordance masks" loading="lazy"><figcaption>View 06</figcaption></figure>
+          <figure class="figure frame-card"><img src="assets/frames/07-pred.jpg" data-frame="07" alt="Frame 7 with predicted affordance masks" loading="lazy"><figcaption>View 07</figcaption></figure>
+          <figure class="figure frame-card"><img src="assets/frames/08-pred.jpg" data-frame="08" alt="Frame 8 with predicted affordance masks" loading="lazy"><figcaption>View 08</figcaption></figure>
+          <figure class="figure frame-card"><img src="assets/frames/09-pred.jpg" data-frame="09" alt="Frame 9 with predicted affordance masks" loading="lazy"><figcaption>View 09</figcaption></figure>
+          <figure class="figure frame-card"><img src="assets/frames/10-pred.jpg" data-frame="10" alt="Frame 10 with predicted affordance masks" loading="lazy"><figcaption>View 10</figcaption></figure>
+          <figure class="figure frame-card"><img src="assets/frames/11-pred.jpg" data-frame="11" alt="Frame 11 with predicted affordance masks" loading="lazy"><figcaption>View 11</figcaption></figure>
+          <figure class="figure frame-card"><img src="assets/frames/12-pred.jpg" data-frame="12" alt="Frame 12 with predicted affordance masks" loading="lazy"><figcaption>View 12</figcaption></figure>
+        </div>
+        <h3 class="visual-subtitle">Inspect the two 3D output surfaces</h3>
+        <p>Drag to rotate, scroll to zoom, and use each plot's dropdown to switch prediction sets.</p>
+        <div class="visual-grid">
+          <figure class="figure interactive-figure"><iframe src="assets/rgb-reconstruction-window.html" title="Interactive VGGT reconstructed scene for window 435324:42899221:006"></iframe><figcaption><strong>VGGT reconstruction · twelve-frame window.</strong> Switch between ground truth, nine-class VGGT-∀ predictions, and IoU50 error categories.</figcaption></figure>
+          <figure class="figure interactive-figure"><iframe src="assets/native-scan-visit.html" title="Interactive native Faro scan for complete visit 435324"></iframe><figcaption><strong>Native Faro scan · complete visit.</strong> Compare ground truth, VGGT-∀†, and Volt TTA.</figcaption></figure>
+        </div>
+        <p class="more-examples-link"><a class="button" href="more-examples.html">Explore more examples</a></p>
+      </div>
+    </section>
+
+    <section class="results" id="results" aria-labelledby="results-title">
+      <div class="wrap">
+        <span class="eyebrow">Reported results</span>
+        <h2 id="results-title">Results on each evaluation surface</h2>
+        <p>Read each table within its own protocol. RGB-only predictions are scored on reconstructed window surfaces; scan-assisted predictions are scored on complete native scans.</p>
+        <div class="result-block"><div class="result-heading"><span class="tag">RGB only · reconstructed surface</span><h3>Affordances from twelve uncalibrated images</h3><p>311 reviewed windows from 26 SceneFun3D validation visits · nine affordance classes · annotation-selected views.</p></div>
+          <div class="table-scroll" role="region" aria-label="RGB-only reconstructed-surface results" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">mAP ↑</th><th scope="col">mAP50 ↑</th><th scope="col">mAP25 ↑</th></tr></thead><tbody>
+            <tr class="ours"><td>VGGT-∀</td><td>15.58</td><td>38.79</td><td>73.86</td></tr><tr><td>Fun3DU</td><td>2.82</td><td>6.46</td><td>19.72</td></tr><tr><td>OVA-Fields</td><td>2.15</td><td>7.90</td><td>54.00</td></tr><tr><td>SegVGGT</td><td>0.19</td><td>1.22</td><td>16.84</td></tr><tr><td>Volt</td><td>0.01</td><td>0.04</td><td>0.60</td></tr><tr><td>Mask3D-F</td><td>0.00</td><td>0.00</td><td>0.04</td></tr>
+          </tbody></table></div><p class="table-note">Baselines are adapted to this reconstructed-surface task; their inference inputs and supervision differ. See the manuscript's baseline-adaptation section.</p></div>
+        <div class="result-block"><div class="result-heading"><span class="tag scan-tag">Scan assisted · native surface</span><h3>Image-guided refinement on native scans</h3><p>SceneFun3D Task 1 · all 30 validation visits, then official hidden test · original Faro scan vertices.</p></div>
+          <div class="table-scroll" role="region" aria-label="Native-scan SceneFun3D results" tabindex="0"><table><thead><tr><th scope="col">Split</th><th scope="col">Method</th><th scope="col">mAP ↑</th><th scope="col">mAP50 ↑</th><th scope="col">mAP25 ↑</th></tr></thead><tbody>
+            <tr><td rowspan="2">Validation</td><td>Volt</td><td>39.6</td><td>53.6</td><td>57.7</td></tr><tr class="ours"><td>VGGT-∀†</td><td>40.4</td><td>54.4</td><td>60.8</td></tr><tr><td rowspan="2">Hidden test</td><td>Volt</td><td>22.7</td><td>34.5</td><td>42.6</td></tr><tr class="ours"><td>VGGT-∀†</td><td>23.0</td><td>34.5</td><td>44.2</td></tr>
+          </tbody></table></div><p class="table-note">The scan branch uses a native point cloud, registered RGB-D observations, and camera poses. Its scores are not directly comparable to the RGB-only table.</p></div>
+        <div class="result-block efficiency-block">
+          <div class="result-heading"><span class="tag scan-tag">Efficiency · paper Table 4</span><h3>Higher validation AP at 18.74% scan coverage</h3><p>Across 30 SceneFun3D validation visits, VGGT-∀† guides Volt to <strong>18.74%</strong> of native scan points. With TTA, the Volt stage takes <strong>162.6 rather than 584.4 s</strong> per visit (<strong>3.6× faster</strong>) and uses <strong>1.06 rather than 11.04 GiB</strong> maximum peak allocated VRAM.</p></div>
+          <div class="table-scroll" role="region" aria-label="Scan-assisted Volt inference cost, paper Table 4" tabindex="0"><table><thead><tr><th scope="col" rowspan="2">Measure</th><th scope="colgroup" colspan="2">Guided crops (ours)</th><th scope="colgroup" colspan="2">Full-scene Volt</th></tr><tr><th scope="col">Base</th><th scope="col">TTA</th><th scope="col">Base</th><th scope="col">TTA</th></tr></thead><tbody>
+            <tr><td>Point coverage, 30 visits (%)</td><td>18.74</td><td>18.74</td><td>100</td><td>100</td></tr>
+            <tr><td>Total voxel exposures (billions)</td><td>0.02</td><td>3.27</td><td>0.54</td><td>7.43</td></tr>
+            <tr><td>Max peak allocated VRAM (GiB)</td><td>1.04</td><td>1.06</td><td>9.97</td><td>11.04</td></tr>
+            <tr class="ours"><td>Mean wall time per visit (s)</td><td>12.1</td><td>162.6</td><td>43.2</td><td>584.4</td></tr>
+          </tbody></table></div><p class="table-note">Table 4 measures the Volt segmentation stage. Including VGGT-∀ and other pipeline work, the supplement reports 226.2 s per visit and 6.3 GiB for VGGT-∀†: a 2.58× end-to-end speedup versus full-scene Volt TTA.</p>
+        </div>
+        <div class="transfer-note"><strong>Cross-dataset check · Articulate3D.</strong> Without target-domain fine-tuning, VGGT-∀† reaches 18.8 / 26.7 / 33.6 mAP / mAP50 / mAP25 on three shared classes, versus Volt's 17.8 / 26.5 / 33.1.</div>
+        <details><summary>What changes when view selection does not use affordance annotations?</summary><p>On supplementary fixed-interval 12-frame validation windows, VGGT-∀ reports 11.60 mAP, 28.53 mAP50, and 47.02 mAP25. The drop from the main RGB-only setting shows that selecting informative views matters, while the method still leads the adapted baselines reported under this alternate protocol.</p></details>
+        <details><summary>Which components matter?</summary><p>The paper's RGB-only ablation increases mAP from 3.10 with spatial patches alone to 15.58 after adding register tokens, a 512-resolution backbone, surface supervision, cross-view consistency, and proposal association. The final scan-assisted ablation reports 54.37 mAP50 and 60.76 mAP25 with balanced crop training.</p></details>
+        <details><summary>Evaluation guide: how to read the two protocols</summary>
+          <div class="protocol-grid">
+            <div><h3>Reconstructed surfaces</h3><ul><li>311 reviewed 12-view windows from 26 validation visits.</li><li>GT is transferred to valid reconstructed 2 cm voxels through RGB-view correspondences.</li><li>Main windows are chosen using annotation visibility; some projection-inconsistent visits are excluded.</li><li>Repeated windows can include repeated occurrences of one physical affordance.</li></ul></div>
+            <div><h3>Native scans</h3><ul><li>All 30 SceneFun3D validation visits and 561 native GT instances are included.</li><li>Image views are selected from geometry coverage, without affordance-annotation guidance.</li><li>Predictions are scored on original scan vertices with class-averaged AP and AR.</li><li>The hidden test is evaluated by the official Task 1 server.</li></ul></div>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap"><p><strong>VGGT-∀</strong><br>3D Scene Affordance Discovery from Images Alone</p><p><a href="#top">Back to top</a></p></div></footer>
+  <dialog class="image-dialog" id="image-dialog" aria-label="Expanded figure">
+    <button class="dialog-close" type="button" aria-label="Close expanded figure">Close</button>
+    <img src="" alt="">
+    <p class="dialog-caption"></p>
+  </dialog>
+</body>
+</html>

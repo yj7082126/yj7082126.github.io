@@ -1,0 +1,6 @@
+# Load after _config.yml for native Windows previews.
+# Production builds continue to use _config.yml alone.
+url: http://127.0.0.1:4000
+baseurl: ""
+imagemagick:
+  enabled: false
